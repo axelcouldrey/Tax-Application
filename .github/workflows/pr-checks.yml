@@ -39,6 +39,9 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      - name: Lint API specs
+        run: npm run lint:api
+
       - name: Run unit tests
         run: npm run test:run
 

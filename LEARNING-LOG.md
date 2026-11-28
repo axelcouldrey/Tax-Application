@@ -49,3 +49,60 @@ learned. Newest entries go at the bottom. The order of work is in
   implied."
 - "Running versus ready is the heart of health probes: Kubernetes only sends
   traffic to a pod once its readiness check passes."
+
+## Step 1: API Contract, Spec First (2026-11-28)
+
+**Built**
+
+- An OpenAPI 3.1 contract for the API before any API code exists:
+  [services/nz-paye-api/openapi.yaml](services/nz-paye-api/openapi.yaml).
+  One endpoint, `POST /v1/calculations`, with validation rules, response
+  fields and errors in the standard Problem Details format (RFC 9457).
+- API linting with Spectral, using its standard OpenAPI rules plus the OWASP
+  API Security Top 10 rules ([.spectral.yaml](.spectral.yaml)).
+- A `lint:api` step in the PR checks workflow, so every pull request is
+  linted and a failing spec cannot merge.
+
+**What broke**
+
+- `npm run lint:api` failed with "Missing script" because I ran it before
+  installing Spectral and adding the script to `package.json`.
+- The CI step I added wasn't on disk at first, because the file was
+  unsaved in the editor. Checking `git status` caught it.
+- The first draft of the spec had the wrong example figures. Checking them
+  against the calculator's real tax rules found the mistake. Examples in a
+  contract are documentation people trust, so they need checking too.
+
+**What I learned**
+
+- **Spec first:** the contract is agreed and checked before code exists, so
+  front end, tests and other teams can work against it in parallel.
+- **Linting vs testing:** linting checks files against rules without running
+  them; tests run the code. Local checks give fast feedback; CI checks are
+  the guarantee, because nobody can skip them.
+- **OWASP** publishes free, vendor-neutral security guidance. The API
+  Security Top 10 names the most common API risks, for example broken
+  authentication (API2) and no rate limiting (API4).
+- The OWASP rules found 12 problems in 4 groups. I fixed one, and turned the
+  rest into documented exceptions: two temporary ones tied to backlog issues
+  (#45 authentication, #85 rate limiting and HTTPS) and one permanent one
+  with a written reason.
+- **Exceptions are a backlog.** Each exception says why it exists and which
+  issue removes it. When that work starts, deleting the exception makes the
+  linter enforce the rule.
+- **Versioning (`/v1`)** lets a future v2 live alongside v1 without breaking
+  existing clients.
+- Adding two development tools added about 5,500 lines to
+  `package-lock.json`: hundreds of indirect packages. Every dependency is part
+  of the software supply chain, which is why scanning comes later in CI.
+
+**Interview talking points**
+
+- "A strong answer to 'what makes this service production ready?' starts at
+  the contract. In my personal project the OpenAPI spec lives in the repo and
+  is linted against the OWASP API Security Top 10 on every pull request."
+- "Lint findings are fixed, or become documented exceptions with a reason and
+  a backlog item, so the exceptions list doubles as the security backlog."
+- "Local checks are for developer speed; CI checks are for guarantees.
+  Running the same rules in both places means nothing surprises anyone in
+  the pipeline."
