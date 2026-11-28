@@ -1,0 +1,38 @@
+# Spectral lint rules for every OpenAPI spec in this repository.
+# Run locally with: npm run lint:api
+extends:
+  # Spectral's built-in rules for well-formed, well-documented OpenAPI.
+  - spectral:oas
+  # OWASP API Security Top 10 rules: auth, rate limiting, input limits.
+  - '@stoplight/spectral-owasp-ruleset'
+
+# Deliberate exceptions. Each one says why it exists and what removes it.
+# Temporary exceptions point to the issue that will delete them; when that
+# work starts, delete the exception and let the linter enforce the rule.
+overrides:
+  # TEMPORARY until #45 (API authentication). The spec describes what the
+  # API actually does, and auth is not built yet.
+  - files:
+      - 'services/*/openapi.yaml'
+    rules:
+      owasp:api2:2023-write-restricted: off
+      owasp:api8:2023-define-error-responses-401: off
+
+  # TEMPORARY until #85 (API hardening: rate limiting and HTTPS).
+  # Rate limiting is not built yet, and local development runs over http
+  # until TLS arrives with the Gateway API work.
+  - files:
+      - 'services/*/openapi.yaml'
+    rules:
+      owasp:api4:2023-rate-limit: off
+      owasp:api4:2023-rate-limit-responses-429: off
+      owasp:api8:2023-no-server-http: off
+
+  # PERMANENT. The string-restricted rule targets inputs an attacker
+  # controls. Problem Details fields are free-text messages the API itself
+  # sends, and maxLength already limits their size.
+  - files:
+      - 'services/*/openapi.yaml#/components/schemas/ProblemDetails'
+      - 'services/*/openapi.yaml#/components/schemas/ValidationProblemDetails'
+    rules:
+      owasp:api4:2023-string-restricted: off

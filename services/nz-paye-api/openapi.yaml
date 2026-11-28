@@ -1,0 +1,215 @@
+openapi: 3.1.0
+
+info:
+  title: NZ PAYE Calculator API
+  version: 1.0.0
+  summary: Calculates New Zealand take-home pay after PAYE and deductions.
+  description: |
+    Calculates annual, monthly and weekly take-home pay for a New Zealand
+    employee, after PAYE (income tax and ACC earners' levy), student loan
+    repayments and KiwiSaver contributions.
+
+    Rates and thresholds come from the service's tax-rule configuration for
+    the current tax year. All monetary amounts are in New Zealand dollars
+    (NZD) and are rounded to 2 decimal places.
+  contact:
+    name: Axel Couldrey
+    url: https://github.com/axelcouldrey/Tax-Application
+  license:
+    name: MIT
+    identifier: MIT
+
+servers:
+  - url: http://localhost:8080
+    description: Local development
+    x-internal: true
+
+tags:
+  - name: Calculations
+    description: Take-home pay calculations.
+
+paths:
+  /v1/calculations:
+    post:
+      operationId: createCalculation
+      tags: [Calculations]
+      summary: Calculate take-home pay
+      description: |
+        Calculates take-home pay for the given salary and deductions. The
+        calculation is not stored, so the same request always returns the
+        same result for a given tax year.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CalculationRequest'
+            example:
+              annualSalary: 80000
+              hasStudentLoan: false
+              kiwiSaverRate: 0.035
+      responses:
+        '200':
+          description: The calculated take-home pay.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CalculationResult'
+              example:
+                annualSalary: 80000
+                incomeTax: 16277.50
+                accLevy: 1400.00
+                paye: 17677.50
+                studentLoan: 0
+                kiwiSaver: 2800.00
+                annualTakeHome: 59522.50
+                monthlyTakeHome: 4960.21
+                weeklyTakeHome: 1144.66
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+components:
+  schemas:
+    CalculationRequest:
+      type: object
+      description: The inputs for a take-home pay calculation.
+      additionalProperties: false
+      required: [annualSalary, hasStudentLoan, kiwiSaverRate]
+      properties:
+        annualSalary:
+          type: number
+          format: double
+          minimum: 0
+          maximum: 10000000
+          description: Gross annual salary in NZD, before any deductions.
+          examples: [80000]
+        hasStudentLoan:
+          type: boolean
+          description: Whether the employee repays a New Zealand student loan.
+          examples: [false]
+        kiwiSaverRate:
+          type: number
+          format: double
+          enum: [0.035, 0.04, 0.06, 0.08, 0.1]
+          description: |
+            Employee KiwiSaver contribution rate as a decimal fraction
+            (0.035 means 3.5%). Only the IRD-approved rates are accepted.
+          examples: [0.035]
+
+    CalculationResult:
+      type: object
+      description: |
+        The breakdown of a take-home pay calculation. All amounts are annual
+        NZD unless the name says otherwise, rounded to 2 decimal places.
+      additionalProperties: false
+      required:
+        - annualSalary
+        - incomeTax
+        - accLevy
+        - paye
+        - studentLoan
+        - kiwiSaver
+        - annualTakeHome
+        - monthlyTakeHome
+        - weeklyTakeHome
+      properties:
+        annualSalary:
+          $ref: '#/components/schemas/Money'
+        incomeTax:
+          $ref: '#/components/schemas/Money'
+        accLevy:
+          $ref: '#/components/schemas/Money'
+        paye:
+          $ref: '#/components/schemas/Money'
+        studentLoan:
+          $ref: '#/components/schemas/Money'
+        kiwiSaver:
+          $ref: '#/components/schemas/Money'
+        annualTakeHome:
+          $ref: '#/components/schemas/Money'
+        monthlyTakeHome:
+          $ref: '#/components/schemas/Money'
+        weeklyTakeHome:
+          $ref: '#/components/schemas/Money'
+
+    Money:
+      type: number
+      format: double
+      minimum: -10000000
+      maximum: 10000000
+      description: An amount in NZD, rounded to 2 decimal places.
+
+    ProblemDetails:
+      type: object
+      description: |
+        An error response in the Problem Details format (RFC 9457).
+      properties:
+        type:
+          type: string
+          format: uri-reference
+          maxLength: 2048
+          description: A URI that identifies the type of problem.
+        title:
+          type: string
+          maxLength: 200
+          description: A short, human-readable summary of the problem.
+        status:
+          type: integer
+          format: int32
+          minimum: 400
+          maximum: 599
+          description: The HTTP status code.
+        detail:
+          type: string
+          maxLength: 2000
+          description: A human-readable explanation of this occurrence.
+        instance:
+          type: string
+          format: uri-reference
+          maxLength: 2048
+          description: A URI that identifies this occurrence of the problem.
+
+    ValidationProblemDetails:
+      description: Problem Details with the validation errors for each field.
+      allOf:
+        - $ref: '#/components/schemas/ProblemDetails'
+        - type: object
+          properties:
+            errors:
+              type: object
+              description: Validation messages, keyed by field name.
+              maxProperties: 20
+              additionalProperties:
+                type: array
+                maxItems: 10
+                items:
+                  type: string
+                  maxLength: 500
+
+  responses:
+    ValidationError:
+      description: The request was malformed or failed validation.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ValidationProblemDetails'
+          example:
+            type: https://tools.ietf.org/html/rfc9110#section-15.5.1
+            title: One or more validation errors occurred.
+            status: 400
+            errors:
+              annualSalary:
+                - annualSalary must be between 0 and 10000000.
+
+    InternalError:
+      description: An unexpected error occurred on the server.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+          example:
+            type: https://tools.ietf.org/html/rfc9110#section-15.6.1
+            title: An unexpected error occurred.
+            status: 500

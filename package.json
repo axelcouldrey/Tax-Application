@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
+    "lint:api": "spectral lint services/*/openapi.yaml",
     "preview": "vite preview",
     "test": "vitest",
     "test:run": "vitest run",
@@ -21,6 +22,8 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@stoplight/spectral-cli": "^6.17.1",
+    "@stoplight/spectral-owasp-ruleset": "^2.0.1",
     "@types/node": "^24.12.3",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
