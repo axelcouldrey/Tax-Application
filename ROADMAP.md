@@ -6,8 +6,34 @@ infrastructure. Phases are intentionally more elaborate than a calculator of
 this size would normally need — that complexity is the point, not a mistake.
 
 Each phase below states what it delivers and why it earns its place on the
-roadmap. Phases are meant to be done in order, since later phases build on
-architecture introduced earlier.
+roadmap.
+
+## Current Order Of Work
+
+> **Re-sequenced on 2026-11-28.** The project now focuses on platform
+> engineering. The phases below are still valid, but they are no longer worked
+> in number order. See
+> [ADR 0007](docs/architecture/decisions/0007-re-sequence-roadmap-for-platform-engineering.md)
+> for the reasoning.
+
+1. **Production-ready API (golden path).** Phase 2 (Backend API), built
+   spec-first, with parts of Phase 6 (Containerization), Phase 7 (CI/CD) and
+   Phase 10 (Security Hardening) pulled forward: image scanning, a hardened
+   container, and deployment to a local Kubernetes cluster with probes,
+   resource limits, autoscaling and disruption budgets. It ends with a service
+   template, used to create a second service.
+2. **Traffic management.** Kubernetes Gateway API, TLS and weighted routing.
+3. **Observability and operations.** Phase 9, extended with service level
+   objectives, alerting, runbooks and load testing.
+4. **GitOps and safe releases.** The rest of Phase 7: environment promotion,
+   canary releases and automated rollback.
+5. **Cloud infrastructure as code.** Phase 8, using Terraform.
+6. **Resilience and data.** Phase 3 (Data Persistence) returns here, with
+   backups, tested restores and threat modelling.
+7. **Application features.** Phases 4 (Authentication), 5 (Saved Scenarios)
+   and 11 (Multi-Country).
+
+Phase 1 (Domain Testing) runs alongside as filler work between larger steps.
 
 ## Phase 0 — Engineering Foundations
 
