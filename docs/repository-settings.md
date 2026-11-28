@@ -62,13 +62,14 @@ must stay private belongs in environment variables or a secrets manager (see
 
 Configured under **Settings → General → Pull Requests**.
 
-| Setting                            | Value              | Why                                                                                                                                                         |
-| ---------------------------------- | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Automatically delete head branches | On                 | Merged branches are removed from GitHub automatically. Local branches still need deleting by hand.                                                          |
-| Allow merge commits                | Off                | Squash merging only. See [ADR-0005](architecture/decisions/0005-squash-merge-with-conventional-pr-titles.md).                                               |
-| Allow squash merging               | On                 | Each pull request becomes one commit on `master`.                                                                                                           |
-| Squash default commit message      | Pull request title | The pull request title, which follows [Conventional Commits](commit-conventions.md), becomes the commit message. The description stays on the pull request. |
-| Allow rebase merging               | Off                | Squash merging only.                                                                                                                                        |
+| Setting                            | Value              | Why                                                                                                                                                                        |
+| ---------------------------------- | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Automatically delete head branches | On                 | Merged branches are removed from GitHub automatically. Local branches still need deleting by hand.                                                                         |
+| Allow merge commits                | Off                | Squash merging only. See [ADR-0005](architecture/decisions/0005-squash-merge-with-conventional-pr-titles.md).                                                              |
+| Allow squash merging               | On                 | Each pull request becomes one commit on `master`.                                                                                                                          |
+| Squash default commit message      | Pull request title | The pull request title, which follows [Conventional Commits](commit-conventions.md), becomes the commit message. The description stays on the pull request.                |
+| Allow rebase merging               | Off                | Squash merging only.                                                                                                                                                       |
+| Allow auto-merge                   | On                 | A pull request merges itself once the required `Quality checks` pass. The `Protect master` ruleset still decides what can merge; auto-merge only removes the manual click. |
 
 ## Security Settings
 
