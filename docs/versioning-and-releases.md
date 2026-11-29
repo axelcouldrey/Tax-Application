@@ -138,24 +138,35 @@ Each planned release has a GitHub milestone. Issues are assigned to the
 milestone of the release they are expected to ship in, so the milestone's
 progress bar shows how close the release is.
 
-| Milestone | Roadmap phase                           |
-| --------- | --------------------------------------- |
-| v0.1.0    | Phase 0: Engineering Foundations        |
-| v0.2.0    | Phase 1: Deepen Domain Testing          |
-| v0.3.0    | Phase 2: Backend API                    |
-| v0.4.0    | Phase 3: Data Persistence               |
-| v0.5.0    | Phase 4: Authentication & Authorization |
-| v0.6.0    | Phase 5: Saved Scenarios                |
-| v0.7.0    | Phase 6: Containerization               |
-| v0.8.0    | Phase 7: CI/CD Pipeline                 |
-| v1.0.0    | Phase 8: Cloud Infrastructure as Code   |
-| v1.1.0    | Phase 9: Observability                  |
-| v1.2.0    | Phase 10: Security Hardening            |
-| v1.3.0    | Phase 11: Scale & Multi-Country         |
+Milestones follow the order of work in
+[ROADMAP.md](../ROADMAP.md#current-order-of-work), re-sequenced by
+[ADR-0007](architecture/decisions/0007-re-sequence-roadmap-for-platform-engineering.md).
 
-Milestones are created when work on the previous phase starts, so there are
-only ever one or two open ahead of the current work. If a phase introduces a
+| Milestone | Stage                                 | State  |
+| --------- | ------------------------------------- | ------ |
+| v0.1.0    | Phase 0: Engineering Foundations      | Closed |
+| v0.2.0    | 1. Production-ready API (golden path) | Open   |
+| v0.3.0    | 2. Traffic management (Gateway API)   | Open   |
+| v0.4.0    | 3. Observability and operations       | Later  |
+| v0.5.0    | 4. GitOps and safe releases           | Later  |
+| v0.6.0    | 5. Cloud infrastructure as code       | Later  |
+| v0.7.0    | 6. Resilience and data                | Later  |
+| v0.8.0    | 7. Application features               | Later  |
+
+Issues without a milestone are unscheduled. The Phase 1 domain-testing
+issues are deliberately left unscheduled as filler work between larger
+steps.
+
+Milestones are created when work on the previous stage starts, so there are
+only ever one or two open ahead of the current work. If a stage introduces a
 breaking change after 1.0.0, its milestone becomes the next MAJOR version.
+
+To list the open issues in the current milestone, the earliest open one, run
+`gh next`. It is a local GitHub CLI alias:
+
+```bash
+gh alias set next --clobber --shell 'gh issue list --milestone "$(gh api "repos/{owner}/{repo}/milestones?state=open&sort=due_on" -q ".[0].title")" --search "sort:created-asc -label:epic"'
+```
 
 ## Release Process
 
