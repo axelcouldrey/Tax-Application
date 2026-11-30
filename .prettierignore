@@ -9,3 +9,5 @@ CHANGELOG.md
 # .NET build output
 bin
 obj
+# NuGet lock files are generated, like package-lock.json
+packages.lock.json

@@ -20,6 +20,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      DOTNET_NOLOGO: '1'
+
     steps:
       - name: Check out code
         uses: actions/checkout@v7
@@ -47,3 +51,22 @@ jobs:
 
       - name: Build
         run: npm run build
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: services/nz-paye-api/global.json
+          cache: true
+          cache-dependency-path: services/nz-paye-api/**/packages.lock.json
+
+      - name: Restore API packages
+        working-directory: services/nz-paye-api
+        run: dotnet restore --locked-mode
+
+      - name: Build API
+        working-directory: services/nz-paye-api
+        run: dotnet build --no-restore --configuration Release
+
+      - name: Test API
+        working-directory: services/nz-paye-api
+        run: dotnet test --no-build --configuration Release --logger "console;verbosity=detailed"

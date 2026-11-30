@@ -1,0 +1,12 @@
+<Project>
+  <!-- Settings shared by every project in this service. -->
+  <PropertyGroup>
+    <!--
+      Record the exact version of every NuGet package, including indirect
+      ones, in packages.lock.json. CI restores in locked mode, so a build can
+      never quietly pull a different version: the .NET equivalent of
+      package-lock.json.
+    -->
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,24 @@
+{
+  "TaxRules": {
+    "TaxYear": "2026-2027",
+    "Source": "IRD rates and thresholds. Keep in step with src/config/*.json until the front end calls this API (#31).",
+    "IncomeTaxBrackets": [
+      { "UpTo": 15600, "Rate": 0.105 },
+      { "UpTo": 53500, "Rate": 0.175 },
+      { "UpTo": 78100, "Rate": 0.3 },
+      { "UpTo": 180000, "Rate": 0.33 },
+      { "Rate": 0.39 }
+    ],
+    "AccLevy": {
+      "Rate": 0.0175,
+      "MaximumLiableEarnings": 156641
+    },
+    "StudentLoan": {
+      "AnnualRepaymentThreshold": 24128,
+      "RepaymentRate": 0.12
+    },
+    "KiwiSaver": {
+      "Rates": [0.035, 0.04, 0.06, 0.08, 0.1]
+    }
+  }
+}
