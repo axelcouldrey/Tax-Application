@@ -82,7 +82,7 @@ components:
           type: number
           format: double
           minimum: 0
-          maximum: 10000000
+          maximum: 5000000
           description: Gross annual salary in NZD, before any deductions.
           examples: [80000]
         hasStudentLoan:
