@@ -48,7 +48,33 @@ dotnet test
   memory and call it over HTTP, checking status codes and response shapes
   against the contract.
 
-CI runs the same build and tests on every pull request, in the
+### Contract tests
+
+The tests above check the cases someone thought of. Two scripts check the
+code and the contract against each other. Both need Docker and pin their
+tool versions.
+
+```bash
+./contract-test.sh
+```
+
+Starts the API with Production settings, then runs
+[Schemathesis](https://schemathesis.readthedocs.io/), which reads
+[openapi.yaml](openapi.yaml), generates valid and invalid requests, and fails
+if any response does not match the contract (wrong status code, wrong body
+shape, invalid data accepted, or a 500).
+
+```bash
+git fetch origin master
+./breaking-change-check.sh
+```
+
+Runs [oasdiff](https://www.oasdiff.com/) to compare this branch's
+`openapi.yaml` with master's, and fails if the change would break existing
+clients (for example a response field removed, or a request limit
+tightened). A breaking change needs a new API version, not an edit to `/v1`.
+
+CI runs the same build, tests and scripts on every pull request, in the
 `Quality checks` job of [pr-checks.yml](../../.github/workflows/pr-checks.yml).
 
 ## Changing tax rules

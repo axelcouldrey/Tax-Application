@@ -70,3 +70,20 @@ jobs:
       - name: Test API
         working-directory: services/nz-paye-api
         run: dotnet test --no-build --configuration Release --logger "console;verbosity=detailed"
+
+      - name: Run contract tests
+        working-directory: services/nz-paye-api
+        run: ./contract-test.sh
+
+      - name: Fetch base branch for comparison
+        if: github.event_name == 'pull_request'
+        run: git fetch --no-tags --depth=1 origin "$BASE_BRANCH"
+        env:
+          BASE_BRANCH: ${{ github.base_ref }}
+
+      - name: Check for breaking API changes
+        if: github.event_name == 'pull_request'
+        working-directory: services/nz-paye-api
+        run: ./breaking-change-check.sh
+        env:
+          BASE_REF: origin/${{ github.base_ref }}
