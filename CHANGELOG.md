@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.2.0](https://github.com/axelcouldrey/Tax-Application/compare/v0.1.0...v0.2.0) (2026-12-04)
+
+
+### Added
+
+* **api:** add NZ PAYE API contract with OWASP linting ([#130](https://github.com/axelcouldrey/Tax-Application/issues/130)) ([a4842b6](https://github.com/axelcouldrey/Tax-Application/commit/a4842b6c79772420c2b6d0e8789173ebff3404b5))
+* **api:** add take home calc endpoint with tests and CI ([#136](https://github.com/axelcouldrey/Tax-Application/issues/136)) ([ccc5aad](https://github.com/axelcouldrey/Tax-Application/commit/ccc5aad85e149bd98e9e7bc52edbd609baeba9a4))
+* **api:** scaffold NZ PAYE API with health endpoints ([#135](https://github.com/axelcouldrey/Tax-Application/issues/135)) ([0a4c435](https://github.com/axelcouldrey/Tax-Application/commit/0a4c43592750e558ad73dc1f8cb204f4195e7189))
+
+
+### Documentation
+
+* re-sequence roadmap for platform engineering ([#127](https://github.com/axelcouldrey/Tax-Application/issues/127)) ([454cdc9](https://github.com/axelcouldrey/Tax-Application/commit/454cdc94b0dd402ee8cfa2bb9b7ac604ce7977c4))
+* record auto-merge repository setting ([#129](https://github.com/axelcouldrey/Tax-Application/issues/129)) ([00effb4](https://github.com/axelcouldrey/Tax-Application/commit/00effb4b2df16ce9835ad40d1cb491bb418b73d6))
+
 ## 0.1.0 (2026-10-12)
 
 First release, completing Phase 0: Engineering Foundations ([#3](https://github.com/axelcouldrey/Tax-Application/issues/3)).
