@@ -64,6 +64,9 @@ public class CalculationEndpointTests(WebApplicationFactory<Program> factory)
     [InlineData("""{ "annualSalary": "lots", "hasStudentLoan": false, "kiwiSaverRate": 0.035 }""")]
     // The body isn't valid JSON at all.
     [InlineData("""{ "annualSalary": """)]
+    // A tiny negative salary that decimal would round to 0. Found by the
+    // contract tests; this keeps the bug from coming back.
+    [InlineData("""{ "annualSalary": -1.401298464324817e-45, "hasStudentLoan": false, "kiwiSaverRate": 0.035 }""")]
     public async Task Malformed_request_returns_400_problem_details(string json)
     {
         var response = await PostJson(json);

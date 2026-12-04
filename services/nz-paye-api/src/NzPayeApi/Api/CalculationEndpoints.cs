@@ -66,6 +66,7 @@ public static class CalculationEndpoints
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 public sealed record CalculationRequest
 {
+    [JsonConverter(typeof(ExactDecimalConverter))]
     public required decimal AnnualSalary { get; init; }
 
     public required bool HasStudentLoan { get; init; }
