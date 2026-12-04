@@ -1,0 +1,16 @@
+# Keep the build context small and free of local build output, tests and
+# anything that might hold secrets. Only what the Dockerfile copies is needed.
+**/bin/
+**/obj/
+tests/
+*.sh
+*.md
+.gitignore
+.dockerignore
+Dockerfile
+**/*.user
+**/.vs/
+**/.vscode/
+**/.idea/
+.env
+**/*.env

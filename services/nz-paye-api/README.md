@@ -35,6 +35,21 @@ curl -i -X POST http://localhost:8080/v1/calculations \
 | `GET /health/live`      | Liveness: the process can respond. Runs no checks |
 | `GET /health/ready`     | Readiness: every dependency check passes          |
 
+### Run it as a container
+
+Requires Docker (OrbStack on a Mac). From this folder:
+
+```bash
+docker build -t nz-paye-api .
+docker run --rm -p 8080:8080 nz-paye-api
+```
+
+The [Dockerfile](Dockerfile) builds in two stages: the full .NET SDK compiles
+the app, and only the compiled output is copied into a minimal "chiseled"
+runtime image. The image has no shell or package manager and runs as a
+non-root user. It listens on port 8080 and has no `HEALTHCHECK`, because
+Kubernetes uses the `/health/live` and `/health/ready` probes instead.
+
 ## Test it
 
 ```bash
@@ -58,11 +73,20 @@ tool versions.
 ./contract-test.sh
 ```
 
-Starts the API with Production settings, then runs
+Builds the container image and runs it with a read-only filesystem, as it
+will run in Kubernetes, then runs
 [Schemathesis](https://schemathesis.readthedocs.io/), which reads
 [openapi.yaml](openapi.yaml), generates valid and invalid requests, and fails
 if any response does not match the contract (wrong status code, wrong body
-shape, invalid data accepted, or a 500).
+shape, invalid data accepted, or a 500). Testing the image means testing
+exactly what would be deployed.
+
+By default the generated requests are the same on every run, so the PR check
+is never flaky. To hunt for new bugs with random requests:
+
+```bash
+EXPLORE=true ./contract-test.sh
+```
 
 ```bash
 git fetch origin master
